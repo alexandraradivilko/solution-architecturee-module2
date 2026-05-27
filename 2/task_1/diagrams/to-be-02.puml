@@ -1,0 +1,85 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_LEFT_RIGHT()
+
+title Step 3 — API Gateway + Financial Domain + Dashboard выходят из монолита
+
+Person(advertiser, "Рекламодатель", "Управляет кампаниями")
+Person_Ext(endUser, "Пользователь", "Просматривает рекламу")
+System_Ext(dspPartner, "DSP-партнёр", "Bid requests / OpenRTB")
+System_Ext(paymentGateway, "Платёжный шлюз", "Пополнение бюджетов")
+
+Container(apiGateway, "API Gateway", "Nginx / Envoy", "NEW: единая точка входа.\nRate limiting, circuit breaker, auth")
+
+System_Boundary(monolith, "Ad Serving Core (бывший монолит, только hot path)") {
+    Container(adServer, "Ad Server", "C++, Go", "Bid requests, подбор кандидатов")
+    Container(auctionEngine, "Auction Engine", "C++", "Взвешивание ставок, победитель")
+    Container(deliveryService, "Delivery Service", "Node.js", "HTML/JS баннера, response")
+}
+
+System_Boundary(extractedServices, "Выделенные сервисы") {
+    Container(statsService, "Stats Service", "Python", "Kafka consumer, батчевая запись")
+    Container(analyticsService, "Analytics Service", "Python", "OLAP-запросы к ClickHouse")
+    Container(financialService, "Financial Service", "Go", "NEW: выделен из монолита.\nSaga-паттерн, собственная БД")
+    Container(adCabinet, "Advertiser Dashboard", "Node.js / React", "NEW: выделен из монолита.\nSPA + BFF")
+    Container(reportingService, "Reporting Service", "Go", "NEW: агрегация отчётов для UI")
+}
+
+Container(kafka, "Apache Kafka", "Kafka 3.x", "Topics: impressions, clicks, bids, finance-events")
+
+ContainerDb(redis, "Redis Cluster", "Redis 7", "Кэш hot path. <= 1 ms")
+ContainerDb(postgresAds, "PostgreSQL Campaigns", "PostgreSQL", "Кампании, таргетинг.\nТолько для Ad Server")
+ContainerDb(postgresFinance, "PostgreSQL Finance", "PostgreSQL + replica", "NEW: своя БД финансов.\nACID, master + replica")
+ContainerDb(postgresDashboard, "PostgreSQL Dashboard", "PostgreSQL", "NEW: своя БД кабинета")
+ContainerDb(clickhouse, "ClickHouse", "ClickHouse", "События и аналитика")
+
+Rel(advertiser, apiGateway, "Управление", "HTTPS")
+Rel(endUser, apiGateway, "Просмотр / клики", "HTTPS")
+Rel(dspPartner, apiGateway, "Bid requests", "HTTPS / OpenRTB")
+
+Rel(apiGateway, adServer, "Bid routing", "gRPC")
+Rel(apiGateway, adCabinet, "Dashboard routing", "HTTPS")
+Rel(apiGateway, reportingService, "Reporting API", "HTTPS")
+
+Rel(adServer, auctionEngine, "Кандидаты", "gRPC sync")
+Rel(auctionEngine, deliveryService, "Победитель", "gRPC sync")
+Rel(adServer, redis, "Таргетинг", "Redis <= 1 ms")
+Rel(auctionEngine, redis, "Ставки / кампании", "Redis <= 1 ms")
+Rel(adServer, postgresAds, "Cache miss", "JDBC")
+
+Rel(adServer, kafka, "clicks", "Kafka async")
+Rel(auctionEngine, kafka, "bids", "Kafka async")
+Rel(deliveryService, kafka, "impressions", "Kafka async")
+Rel(financialService, kafka, "finance-events", "Kafka async")
+
+Rel(kafka, statsService, "impressions / clicks", "Kafka consumer")
+Rel(kafka, analyticsService, "bids / events", "Kafka consumer")
+Rel(kafka, financialService, "bids -> списание", "Kafka consumer")
+
+Rel(statsService, clickhouse, "Батчевая запись", "JDBC")
+Rel(analyticsService, clickhouse, "OLAP-запросы", "JDBC")
+Rel(financialService, postgresFinance, "ACID-транзакции", "JDBC")
+Rel(financialService, paymentGateway, "Пополнение бюджета", "HTTPS")
+Rel(adCabinet, postgresDashboard, "CRUD кампаний", "JDBC")
+Rel(reportingService, postgresFinance, "Финансовые отчёты", "JDBC read replica")
+Rel(reportingService, clickhouse, "Статистика для UI", "JDBC")
+
+legend right
+  Что изменилось vs Step 2
+  ....
+  NEW: API Gateway — единая точка входа
+  NEW: Financial Service — своя БД, Saga
+  NEW: Dashboard — SPA, своя БД
+  NEW: Reporting Service
+  Монолит = только Ad Serving Core
+  ....
+  Результат
+  ....
+  Монолит изолирован: только hot path
+  Каждый домен — своя БД
+  Circuit breaker на Gateway
+  Готовы к горизонтальному масштабированию
+endlegend
+
+@enduml

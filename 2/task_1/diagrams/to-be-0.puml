@@ -1,0 +1,64 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_LEFT_RIGHT()
+
+title Step 1 — Кэш и Read Replica (монолит не трогаем)
+
+Person(advertiser, "Рекламодатель", "Управляет кампаниями")
+Person_Ext(endUser, "Пользователь", "Просматривает рекламу")
+System_Ext(dspPartner, "DSP-партнёр", "Bid requests / OpenRTB")
+System_Ext(paymentGateway, "Платёжный шлюз", "Пополнение бюджетов")
+
+System_Boundary(monolith, "AdScale Monolith (C++ / Go / Python / Node.js)") {
+    Container(adServer, "Ad Server", "C++, Go", "Принимает запросы, подбирает кандидатов")
+    Container(auctionEngine, "Auction Engine", "C++", "Взвешивание ставок, победитель аукциона")
+    Container(deliveryService, "Delivery Service", "Node.js", "HTML/JS баннера, HTTP response")
+    Container(statsService, "Statistics Service", "Python", "Запись кликов и показов")
+    Container(financialService, "Financial Service", "Go", "Списание средств, балансы")
+    Container(analyticsService, "Analytics Service", "Python", "Аналитические SQL-запросы")
+    Container(adCabinet, "Advertiser Dashboard", "Node.js", "UI рекламодателя")
+}
+
+ContainerDb(postgres, "PostgreSQL Master", "PostgreSQL", "Основная БД: кампании, ставки, финансы, события")
+ContainerDb(postgresReplica, "PostgreSQL Read Replica", "PostgreSQL", "NEW: реплика для аналитики и Dashboard.\nСнимает нагрузку с мастера")
+ContainerDb(redis, "Redis", "Redis 7", "NEW: кэш кампаний и ставок для Auction Engine.\nLatency <= 1 ms")
+
+Rel(dspPartner, adServer, "Bid requests", "HTTPS / OpenRTB")
+Rel(endUser, deliveryService, "Просмотр / клики", "HTTPS")
+Rel(advertiser, adCabinet, "Управление кампаниями", "HTTPS")
+
+Rel(adServer, auctionEngine, "Кандидаты", "Internal call")
+Rel(auctionEngine, deliveryService, "Победитель", "Internal call")
+Rel(deliveryService, statsService, "Показы / клики", "Internal call")
+Rel(adCabinet, financialService, "Финансы", "Internal call")
+Rel(adCabinet, analyticsService, "Аналитика", "Internal call")
+
+Rel(auctionEngine, redis, "NEW: читает ставки и кампании", "Redis protocol")
+Rel(adServer, redis, "NEW: читает таргетинг", "Redis protocol")
+
+Rel(auctionEngine, postgres, "Cache miss: читает из БД", "JDBC")
+Rel(statsService, postgres, "Прямая запись событий", "JDBC")
+Rel(financialService, postgres, "Транзакции", "JDBC")
+Rel(adCabinet, postgres, "CRUD", "JDBC")
+
+Rel(analyticsService, postgresReplica, "NEW: тяжёлые запросы -> реплика", "JDBC")
+Rel(adCabinet, postgresReplica, "NEW: Dashboard читает -> реплика", "JDBC")
+
+Rel(adCabinet, paymentGateway, "Пополнение бюджета", "HTTPS")
+
+legend right
+  Что изменилось vs AS-IS
+  ....
+  NEW: Redis — кэш для hot path
+  NEW: Read Replica — аналитика и Dashboard
+  Монолит не тронут — нулевой риск
+  ....
+  Результат
+  ....
+  Latency: 110ms -> ~70ms
+  Аналитика не блокирует OLTP
+  RPS: выдерживаем 18 000
+endlegend
+
+@enduml

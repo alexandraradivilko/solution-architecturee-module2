@@ -1,0 +1,74 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_LEFT_RIGHT()
+
+title Step 2 — Strangler Fig: Stats и Analytics выходят из монолита
+
+Person(advertiser, "Рекламодатель", "Управляет кампаниями")
+Person_Ext(endUser, "Пользователь", "Просматривает рекламу")
+System_Ext(dspPartner, "DSP-партнёр", "Bid requests / OpenRTB")
+System_Ext(paymentGateway, "Платёжный шлюз", "Пополнение бюджетов")
+
+System_Boundary(monolith, "AdScale Monolith (частично декомпозирован)") {
+    Container(adServer, "Ad Server", "C++, Go", "Принимает запросы, подбирает кандидатов")
+    Container(auctionEngine, "Auction Engine", "C++", "Взвешивание ставок, победитель аукциона")
+    Container(deliveryService, "Delivery Service", "Node.js", "HTML/JS баннера, HTTP response")
+    Container(financialService, "Financial Service", "Go", "Списание средств, балансы")
+    Container(adCabinet, "Advertiser Dashboard", "Node.js", "UI рекламодателя")
+}
+
+System_Boundary(newServices, "NEW: Выделенные сервисы") {
+    Container(statsService, "Stats Service", "Python", "NEW: Kafka consumer.\nБатчевая запись в ClickHouse")
+    Container(analyticsService, "Analytics Service", "Python", "NEW: OLAP-запросы.\nСобственная БД")
+}
+
+Container(kafka, "Apache Kafka", "Kafka 3.x", "NEW: Topics: impressions, clicks.\nAsync decoupling")
+
+ContainerDb(redis, "Redis", "Redis 7", "Кэш кампаний и ставок. <= 1 ms")
+ContainerDb(postgres, "PostgreSQL Master", "PostgreSQL", "OLTP: кампании, финансы.\nБез аналитики и событий")
+ContainerDb(postgresReplica, "PostgreSQL Read Replica", "PostgreSQL", "Dashboard read")
+ContainerDb(clickhouse, "ClickHouse", "ClickHouse", "NEW: события кликов и показов.\nОдновременно служит для аналитики")
+
+Rel(dspPartner, adServer, "Bid requests", "HTTPS / OpenRTB")
+Rel(endUser, deliveryService, "Просмотр / клики", "HTTPS")
+Rel(advertiser, adCabinet, "Управление кампаниями", "HTTPS")
+
+Rel(adServer, auctionEngine, "Кандидаты", "Internal call")
+Rel(auctionEngine, deliveryService, "Победитель", "Internal call")
+Rel(adCabinet, financialService, "Финансы", "Internal call")
+
+Rel(auctionEngine, redis, "Ставки / кампании", "Redis <= 1 ms")
+Rel(adServer, redis, "Таргетинг", "Redis <= 1 ms")
+Rel(auctionEngine, postgres, "Cache miss", "JDBC")
+
+Rel(deliveryService, kafka, "NEW: публикует impressions", "Kafka async")
+Rel(adServer, kafka, "NEW: публикует clicks", "Kafka async")
+
+Rel(kafka, statsService, "impressions / clicks", "Kafka consumer")
+Rel(statsService, clickhouse, "Батчевая запись", "JDBC")
+Rel(analyticsService, clickhouse, "OLAP-запросы", "JDBC")
+
+Rel(financialService, postgres, "ACID-транзакции", "JDBC")
+Rel(adCabinet, postgresReplica, "Dashboard read", "JDBC")
+Rel(adCabinet, analyticsService, "Аналитика для UI", "REST")
+Rel(adCabinet, paymentGateway, "Пополнение бюджета", "HTTPS")
+
+legend right
+  Что изменилось vs Step 1
+  ....
+  NEW: Kafka — async decoupling событий
+  NEW: Stats Service вне монолита
+  NEW: Analytics Service вне монолита
+  NEW: ClickHouse для событий и OLAP
+  Монолит: убраны Stats и Analytics
+  ....
+  Результат
+  ....
+  PostgreSQL: нет write-нагрузки событий
+  PostgreSQL: нет тяжёлых OLAP-запросов
+  Delivery не ждёт записи события
+  RPS: запас на рост до 25 000+
+endlegend
+
+@enduml

@@ -1,0 +1,111 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_LEFT_RIGHT()
+
+title C4 Container Diagram — AdScale (Target Architecture, через год)
+
+' ====================== Акторы ======================
+Person(advertiser, "Рекламодатель", "Управляет кампаниями,\nбюджетами и ставками")
+Person_Ext(endUser, "Пользователь", "Просматривает рекламу,\nкликает по баннерам")
+System_Ext(dspPartner, "DSP-партнёр", "Bid requests / OpenRTB")
+System_Ext(paymentGateway, "Платёжный шлюз", "Пополнение бюджетов")
+System_Ext(cdn, "CDN", "Статика баннеров")
+
+' ====================== API Gateway ======================
+Container(apiGateway, "API Gateway", "Nginx / Envoy", "Rate limiting, circuit breaker,\nаутентификация, маршрутизация")
+
+' ====================== Ad Serving Pipeline ======================
+System_Boundary(serving, "Ad Serving Pipeline — hot path, SLA <= 80 ms") {
+    Container(adServer, "Ad Server", "C++ / Go", "Принимает bid requests,\nподбирает кандидатов")
+    Container(auctionEngine, "Auction Engine", "C++", "Взвешивание ставок,\nрасчёт победителя.\nP95 <= 80 ms")
+    Container(deliveryService, "Delivery Service", "Node.js", "HTML/JS баннера,\nHTTP response")
+    ContainerDb(redisCluster, "Redis Cluster", "Redis 7", "Кэш кампаний и ставок.\nLatency <= 1 ms")
+}
+
+' ====================== Kafka ======================
+Container(kafka, "Apache Kafka", "Kafka 3.x", "Topics: impressions, clicks,\nbids, finance-events.\nДо 50 000 RPS")
+
+' ====================== Backend Services ======================
+System_Boundary(backend, "Backend Microservices") {
+    Container(statsService, "Stats Service", "Python", "Kafka consumer.\nБатчевая запись в ClickHouse")
+    Container(analyticsService, "Analytics Service", "Python", "OLAP-запросы.\nИзолирована от OLTP БД")
+    Container(financialService, "Financial Service", "Go", "Списание средств.\nSaga-паттерн")
+    Container(reportingService, "Reporting Service", "Go", "Агрегация отчётности\nдля UI")
+    Container(adCabinet, "Advertiser Dashboard", "Node.js / React", "Web UI: кампании,\nаналитика, отчётность")
+}
+
+' ====================== Data Layer ======================
+System_Boundary(databases, "Data Layer — DB per Service") {
+    ContainerDb(clickhouseStats, "ClickHouse Stats", "ClickHouse", "Клики и показы.\nAppend-only, columnar")
+    ContainerDb(clickhouseAnalytics, "ClickHouse Analytics", "ClickHouse", "OLAP. Read replica.\nИзолирована от OLTP")
+    ContainerDb(postgresFinance, "PostgreSQL Finance", "PostgreSQL + replica", "ACID-транзакции.\nMaster + read replica")
+    ContainerDb(postgresAds, "PostgreSQL Campaigns", "PostgreSQL", "Кампании, таргетинг,\nрекламодатели")
+    ContainerDb(postgresDashboard, "PostgreSQL Dashboard", "PostgreSQL", "UI-данные:\nнастройки, отчёты")
+}
+
+' ====================== Observability ======================
+Container(obs, "Prometheus / Grafana / Jaeger", "OSS Stack", "Метрики, трассировки,\nSLA-алерты")
+
+' ====================== Внешние -> Gateway ======================
+Rel(advertiser, apiGateway, "Управляет кампаниями", "HTTPS")
+Rel(endUser, apiGateway, "Просмотр рекламы / клики", "HTTPS")
+Rel(dspPartner, apiGateway, "Bid requests / responses", "HTTPS / OpenRTB")
+
+' ====================== Gateway -> Services ======================
+Rel(apiGateway, adServer, "Bid request routing", "gRPC")
+Rel(apiGateway, adCabinet, "Dashboard routing", "HTTPS / REST")
+Rel(apiGateway, reportingService, "Reporting API", "HTTPS / REST")
+
+' ====================== Hot Path (sync) ======================
+Rel(adServer, auctionEngine, "Кандидаты", "gRPC sync")
+Rel(auctionEngine, adServer, "Победитель", "gRPC sync")
+Rel(adServer, deliveryService, "Победитель", "gRPC sync")
+Rel(adServer, redisCluster, "Таргетинг", "Redis <= 1 ms")
+Rel(auctionEngine, redisCluster, "Ставки / кампании", "Redis <= 1 ms")
+Rel(cdn, deliveryService, "Статика баннеров", "HTTPS")
+
+' ====================== Publish -> Kafka ======================
+Rel(adServer, kafka, "clicks", "Kafka async")
+Rel(auctionEngine, kafka, "bids", "Kafka async")
+Rel(deliveryService, kafka, "impressions", "Kafka async")
+Rel(financialService, kafka, "finance-events", "Kafka async")
+
+' ====================== Consume <- Kafka ======================
+Rel(kafka, statsService, "impressions / clicks", "Kafka consumer")
+Rel(kafka, analyticsService, "bids / events", "Kafka consumer")
+Rel(kafka, financialService, "bids", "Kafka consumer")
+
+' ====================== DB Connections ======================
+Rel(statsService, clickhouseStats, "Батчевая запись", "JDBC")
+Rel(analyticsService, clickhouseAnalytics, "OLAP-запросы", "JDBC")
+Rel(financialService, postgresFinance, "ACID-транзакции", "JDBC")
+Rel(reportingService, postgresFinance, "Отчёты", "JDBC read replica")
+Rel(reportingService, clickhouseAnalytics, "Агрегация UI", "JDBC")
+Rel(adCabinet, postgresDashboard, "CRUD кампаний", "JDBC")
+Rel(adServer, postgresAds, "Cache miss", "JDBC cold path")
+Rel(financialService, paymentGateway, "Пополнение бюджета", "HTTPS / REST")
+
+' ====================== Observability ======================
+Rel(auctionEngine, obs, "Метрики SLA", "Prometheus")
+Rel(kafka, obs, "Lag / throughput", "Prometheus JMX")
+Rel(apiGateway, obs, "Метрики Gateway", "Prometheus")
+
+legend right
+  Целевые показатели
+  ....
+  Нагрузка:    50 000 RPS
+  Latency P95: <= 80 ms
+  SLA:         99.9%, multi-region
+  Деплой:      Kubernetes + HPA
+  ....
+  Ключевые решения
+  ....
+  Hot path:    Redis cache, gRPC sync
+  Events:      Kafka async decoupling
+  Data:        DB per service
+  Finance:     ACID + Saga pattern
+  Migration:   Strangler Fig
+endlegend
+
+@enduml
