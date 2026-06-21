@@ -1,0 +1,152 @@
+<mxfile host="app.diagrams.net" modified="2026-06-21T00:00:00.000Z" agent="Codex" version="24.7.17" type="device">
+  <diagram id="vitastore-bcm" name="VitaStore BCM Heatmap">
+    <mxGraphModel dx="1500" dy="1400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="1900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="Карта бизнес-возможностей VitaStore" style="text;html=1;strokeColor=none;fillColor=none;fontSize=32;fontStyle=1;fontColor=#222222;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="250" y="30" width="800" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="legend-red" value="Красный — дорогие/проблемные Commodity-зоны" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFD6D6;strokeColor=#B42318;fontColor=#222222;fontSize=14;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="120" y="95" width="360" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-green" value="Зелёный — Differentiator, конкурентное преимущество" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#D9F2D9;strokeColor=#2F7D32;fontColor=#222222;fontSize=14;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="500" y="95" width="390" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-gray" value="Белый — базовая бизнес-возможность" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#B7B7B7;fontColor=#222222;fontSize=14;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="910" y="95" width="270" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="l1-sales" value="Продажи и операции магазина" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DDE8CB;strokeColor=none;fontSize=24;fontStyle=1;fontColor=#222222;align=left;verticalAlign=top;spacing=20;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="70" y="160" width="1160" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="sales-pos" value="Пробитие чеков / POS" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="230" width="190" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sales-returns" value="Возвраты и отмены" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="310" y="230" width="170" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sales-cash" value="Инкассация" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="495" y="230" width="130" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sales-labels" value="Печать ценников" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="640" y="230" width="160" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sales-bonus" value="Локальный расчёт премий продавцам" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="280" width="320" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="sales-receiving" value="Приём товара от локальных поставщиков" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="440" y="280" width="345" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="l1-customer" value="Клиенты и лояльность" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#D4E2BA;strokeColor=none;fontSize=24;fontStyle=1;fontColor=#222222;align=left;verticalAlign=top;spacing=20;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="70" y="345" width="1160" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="customer-loyalty" value="Программа лояльности" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="415" width="210" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="customer-points" value="Начисление и списание баллов" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="330" y="415" width="265" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="customer-comms" value="Клиентские коммуникации" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="610" y="415" width="230" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="customer-complaints" value="Обращения и жалобы клиентов" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="855" y="415" width="265" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="l1-assortment" value="Ассортимент, цены и промо" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#CBDCA9;strokeColor=none;fontSize=24;fontStyle=1;fontColor=#222222;align=left;verticalAlign=top;spacing=20;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="70" y="500" width="1160" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="assort-master" value="Единый каталог товаров / Master Data" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="570" width="300" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="assort-sku" value="SKU Matching новых магазинов" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="420" y="570" width="285" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="assort-pricing" value="Ценообразование и прайс-листы" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="720" y="570" width="275" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="assort-promo" value="Promo Engine" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#D9F2D9;strokeColor=#2F7D32;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="570" width="150" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="l1-logistics" value="Логистика и fulfillment" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#C2D49B;strokeColor=none;fontSize=24;fontStyle=1;fontColor=#222222;align=left;verticalAlign=top;spacing=20;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="70" y="660" width="1160" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="log-stock" value="Управление остатками" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="730" width="210" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="log-replenish" value="Пополнение магазинов" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="330" y="730" width="220" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="log-click" value="Click &amp; Collect" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#D9F2D9;strokeColor=#2F7D32;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="565" y="730" width="160" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="log-fulfillment" value="Smart Fulfillment" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#D9F2D9;strokeColor=#2F7D32;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="740" y="730" width="190" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="log-warehouse" value="Управление складами" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="780" width="220" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="l1-data" value="Интеграция данных и аналитика" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#B8CB8D;strokeColor=none;fontSize=24;fontStyle=1;fontColor=#222222;align=left;verticalAlign=top;spacing=20;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="70" y="845" width="1160" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="data-migration" value="Миграция данных новых магазинов" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="915" width="300" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="data-reporting" value="Операционная отчётность" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="420" y="915" width="225" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="data-tco" value="Контроль TCO ИТ-инфраструктуры" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="915" width="300" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="data-quality" value="Контроль качества данных" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="975" y="915" width="225" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="l1-hq" value="Корпоративное управление HQ" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#AFC281;strokeColor=none;fontSize=24;fontStyle=1;fontColor=#222222;align=left;verticalAlign=top;spacing=20;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1005" width="1160" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="hq-sap" value="SAP ERP: товары, финансы, кадры" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="1075" width="300" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="hq-finance" value="Финансовый учёт" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="420" y="1075" width="180" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="hq-hr" value="Управление персоналом" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="615" y="1075" width="225" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="hq-ma" value="Управление M&amp;A-интеграцией" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="855" y="1075" width="260" height="44" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="l1-it" value="ИТ-платформа и инфраструктура" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#A0B56F;strokeColor=none;fontSize=24;fontStyle=1;fontColor=#222222;align=left;verticalAlign=top;spacing=20;spacingTop=16;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1165" width="1160" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="it-servers" value="Локальные серверы магазинов" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="1235" width="265" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="it-db" value="Локальные БД магазинов" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="385" y="1235" width="230" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="it-drivers" value="Драйверы платёжных терминалов" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="630" y="1235" width="295" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="it-gateway" value="Payment Gateway" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="940" y="1235" width="170" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="it-support" value="Мониторинг и поддержка магазинов" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFD6D6;strokeColor=#B42318;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="105" y="1285" width="315" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="it-security" value="Безопасность и доступы" style="rounded=1;whiteSpace=wrap;html=1;arcSize=28;fillColor=#FFFFFF;strokeColor=#D0D0D0;fontSize=16;fontColor=#222222;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="435" y="1285" width="230" height="44" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

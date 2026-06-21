@@ -1,0 +1,48 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title VitaStore AS-IS. Кассовая зона магазина, исправленная по артефактам
+
+LAYOUT_WITH_LEGEND()
+
+Person(cashier, "Кассир", "Сотрудник магазина")
+Person(it_engineer, "Выездной ИТ-инженер", "Подключает новый магазин и снимает выгрузку товаров")
+Person(merchandiser, "Товаровед HQ", "Вручную сопоставляет товары в Excel")
+
+System_Boundary(hq, "Central Office / HQ") {
+  Container(sap, "SAP ERP", "On-Premise ERP", "Центральный учёт товаров, цен, финансов и кадров")
+  Container(promo, "Promo Engine", "Internal system", "Единый движок промоакций")
+  Container(fulfillment, "Smart Fulfillment", "Internal system", "Омниканальная логистика и Click & Collect")
+  Container(email, "Корпоративная почта", "Email", "Канал передачи Excel/CSV-файлов при интеграции новой точки")
+}
+
+
+System_Boundary(store, "Store Edge / Магазин") {
+  Container(pos, "POS App", "Толстый клиент, Windows/C#", "Монолитное десктопное кассовое приложение. Содержит бизнес-логику и драйверы устройств")
+  ContainerDb(local_db, "Local DB", "MS SQL Server / PostgreSQL", "Локальная БД на сервере/ПК в магазине. Хранит чеки, цены и справочники")
+  Container(fiscal, "Fiscal Printer", "COM/USB device", "Фискальный регистратор / ККТ")
+  Container(payment_terminal, "Bank Payment Terminal", "USB/COM device", "Банковский терминал: Ingenico, Verifone, Сбер, Альфа и др.")
+}
+
+System_Ext(acquiring, "Банк-эквайер", "Проводит оплату по банковской карте")
+
+Rel(cashier, pos, "Работает с кассой", "UI")
+Rel(pos, local_db, "Читает цены, пишет чеки", "Synchronous local DB access")
+Rel(pos, fiscal, "Печатает фискальный чек", "COM/USB driver")
+Rel(pos, payment_terminal, "Инициирует оплату", "Встроенный драйвер терминала")
+Rel(payment_terminal, acquiring, "Проводит авторизацию платежа", "Terminal protocol")
+
+Rel(it_engineer, pos, "Снимает дамп номенклатуры из старой кассы", "CSV/XLS")
+Rel(it_engineer, email, "Отправляет файл в HQ", "Email")
+Rel(email, merchandiser, "Передаёт выгрузку товаров", "Excel/CSV")
+Rel(merchandiser, sap, "Загружает итоговый файл после ручного маппинга", "Manual upload")
+
+Rel(sap, local_db, "Рассылает обновлённые прайс-листы и справочники", "Night batch: XML over FTP, 02:00")
+
+note right of pos
+  Проблема AS-IS:
+  POS жёстко связан с драйверами оборудования.
+  Для новых терминалов требуется доработка кассового клиента.
+end note
+
+@enduml

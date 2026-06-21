@@ -1,0 +1,86 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title VitaStore TO-BE. Cloud POS High-Level Design
+
+LAYOUT_WITH_LEGEND()
+
+Person(cashier, "Кассир", "Сотрудник магазина")
+Person(merchandiser, "Товаровед HQ", "Проверяет только спорные позиции SKU Matching")
+
+System_Boundary(edge, "Store Edge / Магазин") {
+  Container(web_pos, "Web POS / Tablet App", "Web / lightweight app", "Тонкий кассовый клиент: продажи, возвраты, работа с корзиной")
+  Container(edge_agent, "Edge Agent", "Local lightweight service", "Минимальный локальный агент для offline-режима и работы с устройствами")
+  Container(offline_cache, "Offline Cache & Queue", "Encrypted local storage", "Кэш цен/товаров и очередь чеков/операций при обрыве связи")
+  Container(hal, "Hardware Abstraction Layer", "Device adapter layer", "Единый интерфейс к фискальным регистраторам через адаптеры USB/COM/LAN")
+  Container(fiscal, "Fiscal Printer", "ККТ / фискальный регистратор", "Печатает фискальный чек даже при временном отсутствии интернета")
+  Container(payment_terminal, "Bank Payment Terminal", "Ingenico / Verifone / Сбер / Альфа", "Платёжный терминал в магазине")
+}
+
+System_Boundary(cloud, "Cloud Backend") {
+  Container(api_gateway, "API Gateway", "Managed API", "Единая точка входа для Web POS и Edge Agent")
+  Container(pos_backend, "POS Backend", "Cloud service", "Обработка продаж, чеков, смен, возвратов и бизнес-правил")
+  Container(catalog_service, "Catalog & Pricing Service", "Cloud service", "Товары, цены, штрихкоды и актуальные прайс-листы")
+  Container(loyalty_service, "Loyalty Service", "SaaS / Cloud service", "Единая программа лояльности сети")
+  Container(sku_matching, "AI SKU Matching Service", "PaaS / AI service", "Автоматический маппинг номенклатуры новых магазинов")
+  Container(payment_gateway, "Payment Gateway", "SaaS / Cloud service", "Единый шлюз для разных банков и терминалов")
+  Container(sync_service, "Sync Service", "Cloud service", "Синхронизация offline-операций и разрешение конфликтов")
+  ContainerDb(cloud_db, "Cloud Operational DB", "Managed DB", "Центральное хранение чеков, операций и справочников")
+}
+
+System_Boundary(hq, "Central Office / HQ") {
+  Container(sap, "SAP ERP", "ERP", "Центральный учёт товаров, финансов и кадров")
+  Container(promo, "Promo Engine", "Internal service", "Единые промоакции и скидочные правила")
+  Container(fulfillment, "Smart Fulfillment", "Internal service", "Омниканальная логистика и Click & Collect")
+}
+
+System_Ext(acquiring, "Банки-эквайеры", "Сбер, Альфа и другие банки")
+
+Rel(cashier, web_pos, "Работает с кассой", "UI")
+Rel(web_pos, api_gateway, "Продажи, цены, лояльность", "HTTPS")
+Rel(web_pos, edge_agent, "Локальные операции при offline и печать чека", "Local API")
+Rel(edge_agent, offline_cache, "Кэширует справочники и очередь операций", "Local encrypted storage")
+Rel(edge_agent, hal, "Печать чека и команды устройствам", "Stable local API")
+Rel(hal, fiscal, "Печатает фискальный чек", "USB/COM/LAN adapter")
+Rel(edge_agent, payment_terminal, "Инициирует оплату в магазине", "Local terminal protocol")
+Rel(payment_terminal, payment_gateway, "Передаёт платёжные события", "Terminal/acquirer channel")
+Rel(payment_gateway, acquiring, "Авторизация платежей", "Bank API")
+
+Rel(api_gateway, pos_backend, "Маршрутизирует кассовые операции", "HTTPS")
+Rel(pos_backend, catalog_service, "Проверяет товары, цены и штрихкоды", "API")
+Rel(pos_backend, loyalty_service, "Начисляет/списывает баллы", "API")
+Rel(pos_backend, payment_gateway, "Получает статус оплаты", "API")
+Rel(pos_backend, cloud_db, "Сохраняет чеки и операции", "SQL/API")
+Rel(catalog_service, cloud_db, "Хранит справочники и цены", "SQL/API")
+Rel(sync_service, cloud_db, "Записывает offline-операции после восстановления связи", "API")
+Rel(edge_agent, sync_service, "Синхронизирует очередь offline-операций", "HTTPS, retry, idempotency keys")
+
+Rel(sap, catalog_service, "Публикует master data, цены и штрихкоды", "API/Event")
+Rel(promo, catalog_service, "Промо-правила и скидки", "API/Event")
+Rel(fulfillment, pos_backend, "Резервирование и выдача Click & Collect заказов", "API/Event")
+Rel(sku_matching, sap, "Передаёт подтверждённый mapping новых товаров", "API")
+Rel(merchandiser, sku_matching, "Проверяет спорные сопоставления", "Web UI")
+
+
+note left of edge_agent
+  Offline-mode strategy:
+  Edge Agent хранит минимальный кэш товаров,
+  цен и правил продажи. При потере интернета
+  разрешены продажи за наличные и печать чека.
+  После восстановления связи очередь операций
+  отправляется в Sync Service.
+end note
+
+note left of hal
+  HAL скрывает особенности локального железа:
+  кассовый клиент вызывает единый API,
+  а адаптеры HAL работают с конкретными
+  фискальными регистраторами.
+end note
+
+note left of payment_gateway
+  Payment Gateway скрывает различия банковских
+  терминалов и эквайеров. Для нового терминала
+  меняется адаптер/настройка шлюза, а не POS.
+end note
+@enduml
